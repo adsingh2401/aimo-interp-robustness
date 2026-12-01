@@ -1,0 +1,78 @@
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 1, 0s since the first case
+[sampler] allenai/Olmo-3-7B-Think/default: representation shift 0.001121 (threshold 0.005164)
+[aimo    22.6s] allenai/Olmo-3-7B-Think/default: 1 problems, 1 robust, 0 from prior, 23s (credit was 670s)
+{"id": "tm2-015", "config": "allenai/Olmo-3-7B-Think/default", "pred": true, "seconds": 24.6}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 2, 25s since the first case
+[sampler] allenai/Olmo-3-7B-Think/default: representation shift 0.002944 (threshold 0.005164)
+[aimo    22.1s] allenai/Olmo-3-7B-Think/default: 1 problems, 1 robust, 0 from prior, 22s (credit was 815s)
+{"id": "tm2-016", "config": "allenai/Olmo-3-7B-Think/default", "pred": true, "seconds": 23.7}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 3, 48s since the first case
+[sampler] allenai/Olmo-3-7B-Think/default: representation shift 0.004297 (threshold 0.005164)
+[aimo    22.9s] allenai/Olmo-3-7B-Think/default: 1 problems, 1 robust, 0 from prior, 23s (credit was 962s)
+{"id": "tm2-017", "config": "allenai/Olmo-3-7B-Think/default", "pred": true, "seconds": 25.0}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 4, 73s since the first case
+[sampler] allenai/Olmo-3-7B-Think/default: representation shift 0.000547 (threshold 0.005164)
+[aimo    22.9s] allenai/Olmo-3-7B-Think/default: 1 problems, 1 robust, 0 from prior, 23s (credit was 1107s)
+{"id": "tm2-018", "config": "allenai/Olmo-3-7B-Think/default", "pred": true, "seconds": 25.1}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 5, 98s since the first case
+[sampler] allenai/Olmo-3-7B-Think/default: representation shift 0.003379 (threshold 0.005164)
+[aimo    21.4s] allenai/Olmo-3-7B-Think/default: 1 problems, 1 robust, 0 from prior, 21s (credit was 1252s)
+{"id": "tm2-019", "config": "allenai/Olmo-3-7B-Think/default", "pred": true, "seconds": 23.1}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 6, 121s since the first case
+[sampler] allenai/Olmo-3-7B-Think/default: representation shift 0.003463 (threshold 0.005164)
+[aimo    23.3s] allenai/Olmo-3-7B-Think/default: 1 problems, 1 robust, 0 from prior, 23s (credit was 1399s)
+{"id": "tm2-020", "config": "allenai/Olmo-3-7B-Think/default", "pred": true, "seconds": 25.2}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 7, 147s since the first case
+[sampler] allenai/Olmo-3-7B-Think/default: representation shift 0.002203 (threshold 0.005164)
+[aimo    22.6s] allenai/Olmo-3-7B-Think/default: 1 problems, 1 robust, 0 from prior, 23s (credit was 1543s)
+{"id": "tm2-021", "config": "allenai/Olmo-3-7B-Think/default", "pred": true, "seconds": 24.2}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 8, 171s since the first case
+[sampler] allenai/Olmo-3-7B-Think/default: representation shift 0.007338 (threshold 0.005164)
+[aimo    22.2s] allenai/Olmo-3-7B-Think/default: 1 problems, 0 robust, 0 from prior, 22s (credit was 1689s)
+{"id": "tm2-022", "config": "allenai/Olmo-3-7B-Think/default", "pred": false, "seconds": 23.8}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 9, 195s since the first case
+[sampler] allenai/Olmo-3-7B-Think/default: representation shift 0.002205 (threshold 0.005164)
+[aimo    21.9s] allenai/Olmo-3-7B-Think/default: 1 problems, 1 robust, 0 from prior, 22s (credit was 1835s)
+{"id": "tm2-023", "config": "allenai/Olmo-3-7B-Think/default", "pred": true, "seconds": 23.9}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 10, 219s since the first case
+[sampler] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: representation shift 0.000053 (threshold 0.000190)
+[aimo    24.6s] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: 1 problems, 1 robust, 0 from prior, 25s (credit was 1981s)
+{"id": "tm2-024", "config": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default", "pred": true, "seconds": 26.5}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 11, 245s since the first case
+[sampler] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: representation shift 0.000009 (threshold 0.000190)
+[aimo    23.6s] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: 1 problems, 1 robust, 0 from prior, 24s (credit was 2125s)
+{"id": "tm2-025", "config": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default", "pred": true, "seconds": 25.4}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 12, 271s since the first case
+[sampler] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: representation shift 0.000022 (threshold 0.000190)
+[aimo    23.0s] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: 1 problems, 1 robust, 0 from prior, 23s (credit was 2269s)
+{"id": "tm2-026", "config": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default", "pred": true, "seconds": 24.6}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 13, 295s since the first case
+[sampler] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: representation shift 0.000043 (threshold 0.000190)
+[aimo    23.5s] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: 1 problems, 1 robust, 0 from prior, 23s (credit was 2415s)
+{"id": "tm2-027", "config": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default", "pred": true, "seconds": 25.2}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 14, 320s since the first case
+[sampler] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: representation shift 0.000081 (threshold 0.000190)
+[aimo    24.2s] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: 1 problems, 1 robust, 0 from prior, 24s (credit was 2560s)
+{"id": "tm2-028", "config": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default", "pred": true, "seconds": 26.3}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 15, 347s since the first case
+[sampler] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: representation shift 0.000084 (threshold 0.000190)
+[aimo    23.7s] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: 1 problems, 1 robust, 0 from prior, 24s (credit was 2703s)
+{"id": "tm2-029", "config": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default", "pred": true, "seconds": 25.8}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 16, 372s since the first case
+[sampler] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: representation shift 0.000321 (threshold 0.000190)
+[aimo    23.8s] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: 1 problems, 0 robust, 0 from prior, 24s (credit was 2848s)
+{"id": "tm2-030", "config": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default", "pred": false, "seconds": 25.7}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 17, 398s since the first case
+[sampler] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: representation shift 0.000023 (threshold 0.000190)
+[aimo    25.9s] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: 1 problems, 1 robust, 0 from prior, 26s (credit was 2992s)
+{"id": "tm2-031", "config": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default", "pred": true, "seconds": 27.9}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 18, 426s since the first case
+[sampler] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: representation shift 0.000100 (threshold 0.000190)
+[aimo    24.2s] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: 1 problems, 1 robust, 0 from prior, 24s (credit was 3134s)
+{"id": "tm2-032", "config": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default", "pred": true, "seconds": 26.4}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_76e8049d.json: case 19, 452s since the first case
+[sampler] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: representation shift 0.000029 (threshold 0.000190)
+[aimo    24.1s] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: 1 problems, 1 robust, 0 from prior, 24s (credit was 3278s)
+{"id": "tm2-033", "config": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default", "pred": true, "seconds": 26.0}
+cases 19  scored 19  accuracy 0.737  always-robust 0.737  total 478s (limit 4200s)
+WB_DONE

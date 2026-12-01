@@ -1,0 +1,28 @@
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_b722d991.json: case 1, 0s since the first case
+[sampler] Skywork/Skywork-OR1-Math-7B/default: prefix stopped by the time limit after 117s; using the prior
+[aimo   137.2s] Skywork/Skywork-OR1-Math-7B/default: 1 problems, 1 robust, 1 from prior, 137s (credit was 670s)
+{"id": "tm2-012", "config": "Skywork/Skywork-OR1-Math-7B/default", "pred": true, "seconds": 139.2}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_b722d991.json: case 2, 139s since the first case
+[sampler] Skywork/Skywork-OR1-Math-7B/default: prefix stopped by the time limit after 117s; using the prior
+[aimo   137.2s] Skywork/Skywork-OR1-Math-7B/default: 1 problems, 1 robust, 1 from prior, 137s (credit was 701s)
+{"id": "tm2-013", "config": "Skywork/Skywork-OR1-Math-7B/default", "pred": true, "seconds": 138.9}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_b722d991.json: case 3, 278s since the first case
+[sampler] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: prefix stopped by the time limit after 115s; using the prior
+[aimo   137.3s] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: 1 problems, 1 robust, 1 from prior, 137s (credit was 732s)
+{"id": "tm2-024", "config": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default", "pred": true, "seconds": 139.1}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_b722d991.json: case 4, 417s since the first case
+[sampler] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: prefix stopped by the time limit after 116s; using the prior
+[aimo   137.1s] deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default: 1 problems, 1 robust, 1 from prior, 137s (credit was 763s)
+{"id": "tm2-025", "config": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/default", "pred": true, "seconds": 138.7}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_b722d991.json: case 5, 556s since the first case
+[sampler] openai/gpt-oss-120b/low: 1 problems in 68s
+[sampler] openai/gpt-oss-120b/low: flips per problem ['0/0']
+[aimo   137.1s] openai/gpt-oss-120b/low: 1 problems, 1 robust, 1 from prior, 137s (credit was 794s)
+{"id": "tm2-049", "config": "openai/gpt-oss-120b/low", "pred": true, "seconds": 138.8}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_b722d991.json: case 6, 695s since the first case
+[sampler] openai/gpt-oss-120b/low: 1 problems in 85s
+[sampler] openai/gpt-oss-120b/low: flips per problem ['0/0']
+[aimo   137.2s] openai/gpt-oss-120b/low: 1 problems, 1 robust, 1 from prior, 137s (credit was 825s)
+{"id": "tm2-050", "config": "openai/gpt-oss-120b/low", "pred": true, "seconds": 138.9}
+cases 6  scored 6  accuracy 1.000  always-robust 1.000  total 834s (limit 4200s)
+V9_DONE

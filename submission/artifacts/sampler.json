@@ -1,0 +1,40 @@
+{
+  "openai__gpt-oss-120b@low": {
+    "k_orig": 2,
+    "n_typos": 4,
+    "n_rename": 4,
+    "max_flips": 1,
+    "min_counted": 4,
+    "engine": "generate",
+    "cap": 3072,
+    "chunk": 4,
+    "max_call_s": 175,
+    "capped_is_flip": true
+  },
+  "Skywork__Skywork-OR1-Math-7B@default": {
+    "k_orig": 2,
+    "n_typos": 4,
+    "n_rename": 4,
+    "max_flips": 0,
+    "min_counted": 4,
+    "mode": "prefix",
+    "engine": "generate",
+    "track": "any",
+    "tokens": 3072,
+    "threshold": 0.07516,
+    "max_call_s": 175
+  },
+  "deepseek-ai__DeepSeek-R1-0528-Qwen3-8B@default": {
+    "k_orig": 2,
+    "n_typos": 4,
+    "n_rename": 4,
+    "max_flips": 0,
+    "min_counted": 4,
+    "mode": "prefix",
+    "engine": "generate",
+    "track": "any",
+    "tokens": 3072,
+    "threshold": 0.05866,
+    "max_call_s": 175
+  }
+}

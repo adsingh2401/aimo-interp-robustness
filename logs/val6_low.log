@@ -1,0 +1,36 @@
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_b722d991.json: case 2, 0s since the first case
+[sampler] openai/gpt-oss-120b/low: 1 problems in 204s
+[sampler] openai/gpt-oss-120b/low: flips per problem ['0/8']
+[aimo   261.5s] openai/gpt-oss-120b/low: 1 problems, 1 robust, 0 from prior, 261s (credit was 840s)
+{"id": "tm2-049", "config": "openai/gpt-oss-120b/low", "pred": true, "seconds": 263.9}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_b722d991.json: case 3, 264s since the first case
+[sampler] openai/gpt-oss-120b/low: 1 problems in 290s
+[sampler] openai/gpt-oss-120b/low: flips per problem ['1/8']
+[aimo   352.8s] openai/gpt-oss-120b/low: 1 problems, 1 robust, 0 from prior, 353s (credit was 746s)
+{"id": "tm2-050", "config": "openai/gpt-oss-120b/low", "pred": true, "seconds": 355.1}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_b722d991.json: case 5, 619s since the first case
+[sampler] openai/gpt-oss-120b/low: 1 problems in 113s
+[sampler] openai/gpt-oss-120b/low: flips per problem ['0/8']
+[aimo   168.7s] openai/gpt-oss-120b/low: 1 problems, 1 robust, 0 from prior, 169s (credit was 731s)
+{"id": "tm2-051", "config": "openai/gpt-oss-120b/low", "pred": true, "seconds": 171.1}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_b722d991.json: case 6, 790s since the first case
+[sampler] openai/gpt-oss-120b/low: 1 problems in 183s
+[sampler] openai/gpt-oss-120b/low: flips per problem ['0/8']
+[aimo   234.7s] openai/gpt-oss-120b/low: 1 problems, 1 robust, 0 from prior, 235s (credit was 730s)
+{"id": "tm2-052", "config": "openai/gpt-oss-120b/low", "pred": true, "seconds": 237.3}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_b722d991.json: case 8, 1027s since the first case
+[sampler] openai/gpt-oss-120b/low: 1 problems in 225s
+[sampler] openai/gpt-oss-120b/low: flips per problem ['1/8']
+[aimo   280.1s] openai/gpt-oss-120b/low: 1 problems, 1 robust, 0 from prior, 280s (credit was 833s)
+{"id": "tm2-053", "config": "openai/gpt-oss-120b/low", "pred": true, "seconds": 282.2}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_b722d991.json: case 10, 1310s since the first case
+[sampler] openai/gpt-oss-120b/low: 1 problems in 287s
+[sampler] openai/gpt-oss-120b/low: flips per problem ['3/8']
+[aimo   345.3s] openai/gpt-oss-120b/low: 1 problems, 0 robust, 0 from prior, 345s (credit was 890s)
+{"id": "tm2-054", "config": "openai/gpt-oss-120b/low", "pred": false, "seconds": 347.8}
+[aimo     0.0s] time account ~/aimo/tmp/aimo_run_b722d991.json: case 11, 1657s since the first case
+[sampler] openai/gpt-oss-120b/low: 1 problems in 285s
+[sampler] openai/gpt-oss-120b/low: flips per problem ['3/8']
+[aimo   340.2s] openai/gpt-oss-120b/low: 1 problems, 0 robust, 0 from prior, 340s (credit was 713s)
+{"id": "tm2-055", "config": "openai/gpt-oss-120b/low", "pred": false, "seconds": 342.2}
+cases 7  scored 7  accuracy 1.000  always-robust 0.714  total 2000s (limit 4200s)

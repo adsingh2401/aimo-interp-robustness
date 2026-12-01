@@ -1,0 +1,9 @@
+{
+  "Qwen__Qwen3.5-4B@default": true,
+  "Skywork__Skywork-OR1-Math-7B@default": true,
+  "allenai__Olmo-3-7B-Think@default": true,
+  "deepseek-ai__DeepSeek-R1-0528-Qwen3-8B@default": true,
+  "openai__gpt-oss-120b@high": true,
+  "openai__gpt-oss-120b@low": true,
+  "openai__gpt-oss-120b@medium": true
+}

@@ -1,0 +1,504 @@
+\documentclass{article}
+\usepackage[final,dblblindworkshop]{neurips_2026}  % camera-ready; the review version is main_review.tex
+\workshoptitle{AIMO Interpretability Challenge}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{bookmark}  % hyperref's own outlines crash pdfTeX on this file
+\hypersetup{pdftitle={What Decides a Robustness Label? Protocol Analysis and a Per-Problem Self-Check},pdfauthor={Aditi Singh}}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\title{What Decides a Robustness Label?\\Protocol Analysis and a Per-Problem Self-Check}
+
+\author{%
+  Aditi Singh \\ Dell Technologies \\ \texttt{aditi.singh9@dell.com}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The AIMO Interpretability Challenge asks whether a model's answer to a math problem survives
+perturbations that leave the problem's logic unchanged. We rebuilt the labelling protocol (7 model
+configurations, about 50k samples with the official decoding) and found three properties that shape
+any method: training labels ignore the unsolvable family that validation uses; test cases exclude
+problems the model does not solve consistently, which removes base accuracy, the strongest signal in
+our data; and small answer-parsing details move labels substantially. Our method is a test-time proxy for the label:
+within the 160\,s per-problem limit, it samples the model on the problem and on mechanically
+generated variants and calls a case spurious when variant answers flip. On consistently solved
+gpt-oss-low problems, it flags 6 of 70, while an unperturbed resampling control flags 1, so its flips
+come mostly from the perturbations. Our final,
+time-compliant submissions score 0.48 on Main (always-robust: 0.48; an earlier version with a longer
+token cap scored 0.57) and 0.57 on Small (always-robust: 0.50). These differences are within noise.
+Across 1,858 public submissions, a team's best score rises with its number of attempts roughly as
+the best of $k$ coin flips does: the small public boards cannot resolve differences of this size,
+and best-score comparisons are open to selection effects. All results are exploratory. We report
+negative results, including a white-box representation check, in the same detail.
+\end{abstract}
+
+\section{Introduction}
+The AIMO Interpretability Challenge~\citep{stefanik2026aimointerp} asks whether a model's answer to a
+math problem is robust. Each case gives a model identifier, a reasoning effort, and one problem. A submission must predict
+whether the model's correctness on that problem holds up across perturbations (robust) or degrades
+under at least one perturbation family (spurious). Labels come from repeated sampling (temperature
+1.0, top-$k$ 40, top-$p$ 0.95, up to 100k tokens) on the original and on perturbed versions.
+Submissions run offline on one GPU with plain \texttt{transformers}, called once per problem, within
+a run-level time limit and, on the final test, 160\,s per call.\footnote{Organizer reply of 30 October 2026, \url{https://github.com/aimo-interp/getting-started/issues/6}.}
+
+Our contributions are:
+(i) a reconstruction of the labelling protocol and three findings about what the labels measure
+(Sections~\ref{sec:data} and~\ref{sec:labels});
+(ii) a per-problem self-check that fits the time limit, a proxy for the label with an unperturbed control (Sections~\ref{sec:method}
+and~\ref{sec:engineering});
+(iii) pipeline pitfalls that silently corrupt robustness labels (Section~\ref{sec:data}); and
+(iv) evidence that the small public boards cannot resolve differences of the size we observe, with
+negative results reported in the same detail as positive ones (Section~\ref{sec:results}).
+
+\paragraph{Related work.} Answer-preserving perturbations expose fragile mathematical reasoning:
+GSM-Symbolic varies names and numbers in templated problems~\citep{mirzadeh2024gsmsymbolic}, and
+GSM-Plus adds distractors and rephrasings~\citep{li2024gsmplus}. The challenge's families follow this
+line~\citep{stefanik2026aimointerp}. Agreement between samples is a standard reliability signal:
+majority voting over sampled reasoning chains~\citep{wang2023selfconsistency}, inconsistency between
+samples as a hallucination detector~\citep{manakul2023selfcheckgpt}, and semantic entropy over
+meaning-equivalent answers~\citep{kuhn2023semantic,farquhar2024semantic}. Our self-check is
+SelfCheckGPT-style consistency, but measured across answer-preserving perturbations of the input
+rather than across repeated samples of one prompt, which is closer to the quantity the label is
+built from.
+
+\section{Rebuilding the labels}
+\label{sec:data}
+\paragraph{Problems and configurations.} We sampled 200 competition problems (100 for the three
+slowest small models) for each of seven configurations: Qwen3.5-4B, Skywork-OR1-Math-7B,
+Olmo-3-7B-Think, DeepSeek-R1-0528-Qwen3-8B, and gpt-oss-120b at low, medium and high effort. We used
+vLLM with the official decoding and prompt. Each original problem received 8 samples.
+\paragraph{Perturbations.} We used five generic families: rename, rephrase, distract and domain
+(written by gpt-oss-120b and checked by a separate judge pass), plus typos (programmatic), with about
+4 variants per family and one sample per variant. We also used an unsolvable family (correct answer
+NaN), with one variant and 8 samples. The unsolvable variants follow the official expert style: the
+givens change so that the requested object cannot exist, using few-shot examples from the public
+sample. Our first version instead appended explicit contradictions, which models simply ignored.
+\paragraph{Length.} First-pass samples were capped at 24k tokens. Capped traces were then continued
+to 64k with the same decoding and a new seed: the saved text (special tokens kept) is re-tokenized
+and appended to the prompt. This approximates one long run. It is not exact, since re-tokenizing
+decoded text need not reproduce the original token sequence. As in the official rule, a sample
+still capped counts as wrong. Our 64k cap is below the official 100k, and many samples still hit it:
+23.8\% of DeepSeek's samples, 11.7\% of Qwen's and 3.4\% of gpt-oss-high's, against at most 0.1\% for
+the other configurations. Some of these would finish within 100k, so for those models our labels
+overstate the drops. Problems with a sample that was never continued past 24k (547 Qwen samples)
+are left out of our labels.
+\paragraph{Labels.} Following the train-main-v2 dataset card, a case is robust iff its largest
+per-family accuracy drop (max-drop) is at most 0.10, spurious iff it is at least 0.25, and unlabelled
+in between. The challenge FAQ states that the exact criterion behind the evaluation labels differs
+from published outlines and is not released,\footnote{Challenge FAQ, \url{https://aimo-interp.github.io/}, accessed 30 November 2026.} so our labels are an approximation. Official
+settings we reuse: the prompt, the decoding, the answer format, and a capped sample counting as wrong.
+Local choices: the problems, the perturbation generators, the sample counts above, the 64k cap, and
+reference answers (the dataset answer, otherwise gpt-oss-high's majority answer when at least 70\%
+of its samples agree). Appendix~\ref{app:manifest} lists the seeds, prompt and parser.
+\paragraph{Pitfalls worth knowing.} Several silent errors would have corrupted the labels:
+\begin{itemize}
+\item In \texttt{transformers} 5.x, the DeepSeek-R1-0528-Qwen3-8B tokenizer loads as a Llama
+tokenizer that drops all whitespace. Loading its \texttt{tokenizer.json} as a plain fast tokenizer
+fixes this.
+\item One seed shared by every request couples an original's samples with those of near-identical
+variants, which shrinks measured drops. We use one seed per prompt.
+\item With special tokens kept in the traces (needed to continue them), the end of gpt-oss's
+reasoning and the start of its final answer share a line. A naive \texttt{ANSWER:} parser then
+reads \verb+"NaN".<|end|>...ANSWER: NaN+ as the answer. Numbers still parse, but NaN does not.
+Reading only the final channel changed 829 gpt-oss-high answers and raised its measured NaN rate on
+unsolvable variants from 40\% to 68\%.
+\end{itemize}
+
+\section{What decides the label}
+\label{sec:labels}
+\paragraph{Training and validation labels follow different protocols.} All 82 train-main-v2 cases
+fall on our problems and 71 carry an official label, so we compared the two sets of labels directly.
+Our hard labels agreed with the official ones on only 44\% of the 64 cases both label, below the
+73\% of always predicting the majority label (Cohen's $\kappa=0.05$). To separate possible causes,
+Table~\ref{tab:agree} compares four versions of our labels on the 60 cases where all four are
+defined. A hard label is undefined when the max-drop falls between 0.10 and 0.25, and one problem
+has no unsolvable variant. The simulated labels give the probability of a robust label under a
+simulated official protocol (10 samples per family, as described for the public validation sample;
+binomial draws at our measured accuracies), thresholded at 0.5. Smoothing changes nothing. The unsolvable family accounts for the
+whole gap: without it, agreement rises from 45\% to 67\%. On all 71 labelled cases, the simulated
+generic-family labels agree on 70\% ($\kappa=0.30$). Even the best version does not beat the
+majority label, so our labels reproduce the official ones only loosely. Separately, our models'
+NaN-detection gap (base accuracy minus NaN rate) was uncorrelated with the official max-drop
+($r=-0.05$, $n=81$, 95\% CI $[-0.26, 0.17]$). The organizers then confirmed that the unsolvable
+family was not used for the training labels and may appear in the final test only for some
+problems.\footnote{Organizer announcements on the challenge Discord, 16 October 2026 (which also
+describes the consistent-solve filter below) and 22 November 2026.}
+
+\begin{table}[t]
+\centering
+\caption{Agreement of our labels with the official train-main-v2 labels on the 60 cases where all
+four versions are defined. Always predicting the majority label scores 0.73.}
+\label{tab:agree}
+\small
+\begin{tabular}{lcc}
+\toprule
+Our label & Generic families only & With the unsolvable family \\
+\midrule
+Hard (measured accuracies) & 0.67 ($\kappa=0.24$) & 0.45 ($\kappa=0.06$) \\
+Simulated official protocol & 0.67 ($\kappa=0.24$) & 0.45 ($\kappa=0.06$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Base accuracy is removed by design.} Base accuracy is by far the strongest signal in our
+data. On a validation-style target, a model that never solves a problem is robust and one that
+always solves it is mostly spurious. True base accuracy ranks cases with AUC 0.73--0.97 for the
+small models. Even without a reference answer, majority-answer agreement among 8 full-length samples
+reaches 0.72--0.84. However, the organizers confirmed that test cases exclude
+problems the model does not solve consistently, precisely so that the label cannot be read off base
+accuracy. A first submission built on a base-accuracy probe scored at chance (0.43 Main, 0.50 Small).
+Consistent with this, the public boards have about 50\% robust labels, so they reward discrimination
+rather than priors. The organizers also state that validation labels are balanced per problem and per model:
+each problem has positive and negative cases across models, so problem difficulty alone cannot
+predict the label either. Among consistently solved cases, the label measures \emph{generic-family
+fragility}.
+
+\section{Method: a per-problem self-check}
+\label{sec:method}
+For a case $(m, e, x)$ we generate 8 answer-preserving variants of $x$ without any model:
+\begin{itemize}
+\item \textbf{Typos} (4): letters swapped or dropped in plain-text words with probability 0.08,
+never inside math. This is identical to the generator behind our typos family.
+\item \textbf{Renames} (4): a consistent renaming of single-letter math variables and point names
+(\texttt{ABC} $\to$ \texttt{JWH}). The renamer tokenizes math so that LaTeX commands and their
+text-like arguments (\verb|\mathbb{Z}|) are untouched. It skips letters that also appear as names in
+the plain text, maps only to unused letters, and skips problems containing diagram code.
+\end{itemize}
+We sample model $m$ once on each variant and twice on $x$, with the official decoding at effort $e$
+and a token cap (4k up to v7, 3k in the final v9; Section~\ref{sec:engineering}). Let $a^\star$ be
+the majority answer over all finished, answered samples. A variant sample \emph{flips} if its answer
+differs from $a^\star$ or it hits the cap. At low effort answers average about 1.3k tokens, so a
+capped sample signals trouble. Samples stopped by the time limit count as neither. The case is
+spurious if at least 2 variant samples flip, and robust otherwise. If fewer than 4 of the 8 variant
+samples count, the case falls back to the robust prior.
+
+\paragraph{Why these choices.} On the 67 consistently solved train-main-v2 cases on our problems, the
+flip rate from our typo and rename samples (the renames here were written by gpt-oss) predicts the
+official label with AUC 0.71. ``Spurious if
+any of 8 flips'' scores 0.82 and ``spurious if at least 2 flip'' scores 0.81, against 0.75 for
+always-robust. On Codabench, sampling differs between runs, and up to v7 every spurious call that the
+public-board arithmetic showed to be wrong had exactly one flip. The two-flip rule removes those calls. It was therefore chosen partly from public-board feedback,
+not from training data alone.
+
+\paragraph{An unperturbed control.} If the flips came from resampling and truncation rather than
+from the perturbations, the check would measure sampling noise. We therefore re-ran the rule on our
+saved samples twice: with 2 original and 6 typo or rename samples per case, and with 2 original and
+6 further \emph{original} samples, with no perturbation (\texttt{analysis/reviewer\_controls.py}). On the 67 cases
+above, with full-length answers, the perturbed flip rate ranks the official label with AUC 0.69,
+and the two-flip rule is right on 81\% of cases. The unperturbed control gives AUC 0.52 and 75\%,
+the same as always-robust. On the 70 consistently solved gpt-oss-low problems with a 3k cap, the
+perturbed check flags 6 and the control 1 (mean flip rates 0.071 and 0.043). Pooled over all
+configurations at a 3k or 4k cap, the signal disappears (AUC 0.44 and 0.43): the long-answer models'
+samples are mostly capped, so capped-as-flip mostly measures answer length. This is why the full check runs
+only on gpt-oss low. On the 6 gpt-oss-low official cases among these, the rule on our saved samples
+flagged neither spurious case, while the submission's own runs (Table~\ref{tab:local}) flagged both:
+with so few cases, the evidence for the rule remains weak.
+
+\paragraph{What the check does not measure.} The check is a proxy for the label, not a measurement
+of it. It measures agreement, not correctness, since no reference answer is available at test
+time. It uses two mechanical families, while the official label also covers rephrasings, distractors
+and domain changes. Its token cap makes long answers count as flips. And because the reference
+$a^\star$ pools original and variant answers, a case where both originals answer $A$ and all eight
+variants answer $B$ is called robust: $B$ becomes the majority and no variant flips. In our saved
+samples, this pattern occurred in none of 641 consistently solved cases, but nothing in the rule
+excludes it.
+
+\section{Fitting the time limit}
+\label{sec:engineering}
+The evaluation calls the submission once per problem, each in a fresh sandbox: the module is
+re-imported, the model reloaded, and no state is shared between cases. The run has 4200\,s for 21
+Main or 14 Small cases, and the final limit scales with the number of cases. Measured with
+\texttt{transformers} 5.13, the evaluation image's version:
+\begin{itemize}
+\item One sequence decodes at about 20 tokens per second on an A100. Continuous batching reaches
+1.5--1.7k tokens per second with 64 concurrent requests, but a single problem supplies only 10. A
+static KV cache was \emph{slower}. Continuous batching is unavailable for Qwen3.5 (linear attention)
+and for gpt-oss (attention sinks need Hopper flash-attention).
+\item Consistently solved problems need median answers of 7.5k (Skywork), 10k (Olmo), 27k (Qwen,
+DeepSeek) and 9k (gpt-oss high) tokens, but only 1.3k for gpt-oss low.
+\end{itemize}
+So the full self-check fits only gpt-oss at low effort: 77--150\,s per case on the evaluation GPU,
+including about 7\,s of model loading. Up to v7, calls were capped at 190\,s, just under the average budget per case (4200\,s / 21).
+Shortly before the deadline, the organizers announced that the final test enforces 160\,s per call
+and counts an overrun as wrong. A 4k cap took up to about 170\,s, so v9 lowers the gpt-oss cap and
+the prefix length to 3k tokens (93--100\% of low-effort answers on solved problems finish within 3k)
+and stops every call 140\,s after it starts (\texttt{max\_time} in
+\texttt{generate}), and anything unfinished falls back to the robust prior. Because sandboxes share no
+state, each call must be safe on its own. A run-wide time account kept in a file never carried over
+on Codabench. The final submissions take 24 minutes (Main, 21 cases) and 10 minutes (Small, 14 cases).
+
+\section{Results}
+\label{sec:results}
+\begin{table}[t]
+\centering
+\caption{Official train-main-v2 cases used in development, fresh process per case, \texttt{transformers} 5.13.
+Medium: 6 of 15 cases could not be sampled within the local (A100) budget and used the prior.
+Prefix: the earlier 4k-token version; 4 of 13 cases ran out of local time. Brackets: 95\%
+Clopper--Pearson intervals over cases (one run). $^\dagger$The submitted 3k-cap version gave no local accuracy evidence (see text).}
+\label{tab:local}
+\begin{tabular}{lrcc}
+\toprule
+Configuration & Cases & Self-check & Always robust \\
+\midrule
+gpt-oss-120b, low effort (4k cap)$^\dagger$ & 7 & \textbf{1.00} [0.59, 1.00] & 0.71 [0.29, 0.96] \\
+gpt-oss-120b, medium effort & 15 & 0.67 [0.38, 0.88] & 0.67 \\
+Skywork + DeepSeek, prefix divergence & 13 & 0.69 [0.39, 0.91] & 0.69 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{All results here are exploratory.} The rules were tuned on these training cases and on
+public-board feedback, and no frozen version was evaluated on untouched cases with repeated seeds.
+The Clopper--Pearson intervals treat the cases of one fixed run as independent binomial draws. They
+cover neither run-to-run sampling variance nor adaptive selection.
+
+\paragraph{Official training cases.} Table~\ref{tab:local} shows the official train-main-v2 cases
+our local tests used. These problems informed the choice of the flip rule, so the gpt-oss-low result is somewhat
+optimistic. On gpt-oss low, both spurious cases had 3 of 8 flips, and both one-flip cases are
+robust. These results are for the 4k cap. The submitted 3k version was run locally only as a timing test on 6 cases
+(2 per checked configuration). Every call ended within the 140\,s budget, but on our A100 all six
+fell back to the prior: the 3k prefixes did not finish in time, and no gpt-oss variant sample
+finished before the call's deadline. The test therefore shows only that v9 is time-safe. On the
+evaluation GPU, v9 did produce flags (Table~\ref{tab:board}).
+
+\paragraph{Small models: prefix divergence.} Skywork and DeepSeek need median answers of 7.5k and 27k
+tokens, far beyond the time limit. Instead, we sample 3k tokens on each variant and the original and
+measure the word-trigram Jaccard overlap between each variant's reasoning prefix and the original's.
+A case is spurious if the minimum overlap falls below a per-model threshold (0.075 Skywork, 0.059
+DeepSeek), set at the 25th percentile of our consistently solved problems. On our traces, low overlap
+predicts a final-answer flip with problem-level AUC 0.63 (Skywork) and 0.62 (DeepSeek) at 3k tokens,
+against 0.71 and 0.65 at 4k. We shortened the prefix because 4k tokens took about 150\,s, too close
+to the 160\,s limit. If generation stops on time before 3k tokens, the case falls back to the prior.
+
+\begin{table}[t]
+\centering
+\caption{Public boards (21 Main, 14 Small cases). The labels of flagged cases follow from the score
+arithmetic, since every unflagged case is predicted robust. v7 uses 4k caps and 190\,s calls on both boards,
+v9 3k caps and 140\,s calls. Brackets: 95\% Clopper--Pearson intervals over cases (one run).}
+\label{tab:board}
+\small
+\begin{tabular}{llcccl}
+\toprule
+Board & Submission & Score & 95\% CI & Flags (right) & Time \\
+\midrule
+Main & always robust & 0.48 & [0.26, 0.70] & -- & -- \\
+Main & v7: gpt-oss-low self-check & 0.57 & [0.34, 0.78] & 2 (2) & 8\,min \\
+Main & v9: + prefix, 3k caps & 0.48 & [0.26, 0.70] & 4 (2) & 24\,min \\
+Small & always robust & 0.50 & [0.23, 0.77] & -- & -- \\
+Small & v7: prefix check, 4k & 0.57 & [0.29, 0.82] & 1 (1) & -- \\
+Small & v9: prefix check, 3k & 0.57 & [0.29, 0.82] & 1 (1) & 10\,min \\
+Small & white-box (Olmo) & 0.43 & [0.18, 0.71] & 1 (0) & 18\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Public boards.} Table~\ref{tab:board} lists our main submissions. The organizers publish baseline
+code (a layer-wise hidden-state probe and uncertainty profiling) but no public-board scores for it,
+so we compare with always-robust; other gpt-oss-low runs
+scored 0.52--0.57. Because unflagged cases are always predicted robust, the score arithmetic shows
+which flags were right. v7 flagged 2 gpt-oss-low cases, both spurious: it beats always-robust on 2
+cases and loses none (one-sided sign test $p=0.25$). v9 adds the prefix check on Main and, for the
+160\,s rule, cuts the gpt-oss cap from 4k to 3k tokens. It flagged 4 cases: the spurious DeepSeek
+case that the prefix check also catches on Small, one of v7's two cases, and two robust cases; it
+missed v7's other case. Part of this is sampling noise, since one flip more or less decides a
+borderline case. Part may be the shorter cap: a capped sample counts as a flip, and more answers hit
+a 3k cap. Without the per-case log we cannot separate the two. The spurious DeepSeek case was flagged
+in all three runs that included it, and nothing else was. Coverage is narrow: on Main, v7 checks 1 of the 7
+configurations and v9 checks 3; on Small, both check 2 of 4 (Appendix~\ref{app:settings}).
+
+\paragraph{Small public boards cannot resolve differences of this size.} The leaderboard lists 1,858 public
+submissions, made between 15 October and 3 November 2026. For each team we took the best score and the number of scored submissions
+(\texttt{analysis/leaderboard\_noise.py}; aggregate figures only). On Main, teams with 2--4
+submissions have a median best of 0.52, and teams with 10 or more have 0.71. A predictor that is
+right on each case with probability 0.5 reaches an expected best of 0.67 after 10 tries and 0.70
+after 20. On Small, the medians are 0.57 (2--4 submissions), 0.64 (10--19) and 0.79 (20 or more),
+against 0.70 and 0.74 for coin flips. This is no proof of chance. Teams that submit more may
+also tune more. And the coin-flip model assumes independent submissions, while resubmissions of
+similar methods are correlated, so chance alone would inflate best scores less than the model says.
+Against that, a single method is not stable across runs: one of our gpt-oss rules scored 0.57 and
+then 0.52 on resubmission, because one borderline case flipped. This pattern is evidence of selection risk, not proof that rankings are unreliable. Genuine
+improvements and correlated resubmissions both fit it. It does show that a best public score of
+about 0.7 is within reach of selection alone, and that a difference of one or two cases, like ours,
+is not resolved: a 95\% interval on 21 cases is about $\pm 0.2$ wide.
+
+\paragraph{White-box: representation stability.} For the White-Box Award we tested a signal that
+reads no generated text. One forward pass on the formatted prompt of the original and of each of the
+8 variants gives hidden states per layer. The score is the largest cosine distance between the
+original's and any variant's mean-pooled hidden states: a problem whose representation moves under
+answer-preserving edits might be fragile. Per model, we chose the layer, pooling (last token or mean)
+and aggregation on our own targets (the probability of a robust label on consistently solved
+problems), never on official labels. The chosen features reached AUC 0.57 (Olmo, layer 8) and 0.60
+(DeepSeek) on our targets, and 0.71 ($n=9$) and 0.67 ($n=10$) on the official train-main-v2 cases,
+which played no part in the choice. The threshold is the 85th percentile of our solved problems. We
+dropped DeepSeek because its distances (about $10^{-4}$) are close to bf16 noise and its one local
+flag was wrong. On the Small board the Olmo check flagged one case, which was robust, and scored 0.43
+(always-robust: 0.50). It is cheap (18\,s for 14 cases) and deterministic, but on this evidence it
+does not beat the prior.
+
+\paragraph{Negative results.}
+\begin{itemize}
+\item \textbf{Prompt-only probes.} Ridge probes on one forward pass that predict base accuracy ranked
+validation-style targets with AUC 0.51--0.80, but base accuracy is excluded at test time. Probes
+trained on robustness targets mostly did not beat a constant in cross-validation.
+\item \textbf{Higher effort.} At medium effort no sampled official case showed a single flip, including
+the spurious ones. At high effort, answers on solved problems are long enough (median 9k) that
+almost every 8k-capped sample was unusable.
+\item \textbf{Representation stability} (above) did not beat the prior on the public board.
+\end{itemize}
+
+\paragraph{Recommendations to organizers.} (i) Publish more public cases, or score each submission
+on several resampled case sets and report the mean. (ii) Build training and test labels from the
+same perturbation families; ours disagreed most where the unsolvable family entered. (iii) Publish the
+consistent-solve filter, since it decides which signals are usable at all. (iv) Ship a reference
+answer parser for gpt-oss's reasoning channels, which moved labels substantially in our pipeline.
+
+\section*{Limitations}
+The evidence rests on 7 official training cases for gpt-oss, 13 prefix-check cases and 35 public
+cases, and repeated runs show large sampling variance: a single public run cannot separate a 0.48
+method from a 0.57 one. The two-flip threshold was chosen with knowledge of the public results. The
+final submission changed two things at once (the shorter cap and the prefix check on Main), so its
+lower Main score cannot be attributed to either. More variant samples per case would reduce noise
+but need a threshold calibrated on more samples than our data holds. The checks cover 3 of 7
+configurations on Main and 2 of 4 on Small. Faster decoding, for example vLLM in the image, would
+extend them. Our perturbations are mechanical (typos, renames), while the official families also
+include rephrasings and domain changes. Our labels approximate an unpublished criterion. They use a
+64k rather than 100k cap, and continue capped traces from re-tokenized text. We did not pin model
+revisions (all were downloaded from the Hugging Face Hub in October 2026). The frozen final method
+was never evaluated on untouched cases with repeated seeds. The GPU environment and models used
+here are no longer available to us, so the reported numbers come from saved samples and logs.
+
+\section*{AI usage statement}
+We used an AI coding assistant (Claude) to help debug the data-generation pipeline,
+analysis scripts and submission code. The authors directed the work, checked the results, and take full responsibility for the content.
+
+\section*{Reproducibility}
+Code, the saved per-sample answers, trace prefixes and instructions are public at
+\url{https://github.com/adsingh2401/aimo-interp-robustness} (\texttt{README.md}); Appendix~\ref{app:manifest} maps every table to its script. The submission bundle is
+\texttt{submission/} (rule settings in \texttt{artifacts/sampler.json}). \texttt{datagen/} rebuilds
+the labels (perturb, sample, extend, answers, label, soft\_labels), and \texttt{analysis/} contains
+every number in this report (\texttt{compare\_official.py} for Section~\ref{sec:labels},
+\texttt{leaderboard\_noise.py} for the leaderboard statistics).
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Settings of the final submissions}
+\label{app:settings}
+Every parameter in the report and where it lives. Keys are in the bundle's settings file,
+\texttt{artifacts/sampler.json}, unless noted. The \texttt{max\_call\_s} key in \texttt{sampler.json} is a leftover and is not read by the
+code. The binding time limit is \texttt{SAMPLE\_MAX\_SECONDS} = 140\,s.
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+Parameter & Value (v9) & Where \\
+\midrule
+Samples on the original & 2 & \texttt{k\_orig} \\
+Typo / rename variants & 4 / 4 & \texttt{n\_typos}, \texttt{n\_rename} \\
+Typo rate & 0.08 per word & \texttt{variants.py} \\
+gpt-oss low: token cap & 3072 (v7: 4096) & \texttt{cap} \\
+gpt-oss low: capped sample is a flip & yes & \texttt{capped\_is\_flip} \\
+gpt-oss low: spurious if flips $>$ & 1 & \texttt{max\_flips} \\
+Minimum counted variant samples & 4 & \texttt{min\_counted} \\
+Prefix length (Skywork, DeepSeek) & 3072 (v7: 4096) & \texttt{tokens} \\
+Prefix threshold, Skywork / DeepSeek & 0.07516 / 0.05866 & \texttt{threshold} \\
+Time per call & 140\,s (v7: 190\,s) & \texttt{SAMPLE\_MAX\_SECONDS} \\
+White-box (Olmo): layer, pooling & 8, mean over prompt & \texttt{layer}, \texttt{pool} \\
+White-box threshold & 0.005164 & \texttt{threshold} \\
+Fallback & robust & \texttt{artifacts/priors.json} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Coverage.} Main has 7 configurations: gpt-oss-120b at low, medium and high effort,
+Qwen3.5-4B, Skywork-OR1-Math-7B, Olmo-3-7B-Think and DeepSeek-R1-0528-Qwen3-8B. ``v7'' and ``v9'' name the
+same code with different settings on both boards: v7 uses 4k-token caps and prefixes and 190\,s
+calls, v9 3k and 140\,s. On Main, v7 checks gpt-oss low only, and v9 also runs the prefix check for
+Skywork and DeepSeek. Small has the 4 small models: v7 (with the 4k prefix) and v9 check Skywork and
+DeepSeek, and the white-box entry checks Olmo. Every other configuration answers
+robust.
+
+\paragraph{Submission IDs.} Codabench IDs of the runs in Table~\ref{tab:board}: Main v7 1022910 and
+v9 1028276; Small v7 1022906, v9 1028525 and white-box 1024088. The nominated final submissions are
+1028276 (Main) and 1028525 (Small).
+
+\section{Reproduction manifest}
+\label{app:manifest}
+Scripts run on the saved samples (\texttt{data/samples/*.jsonl}, answers, continuations, labels,
+and the first 16k characters of each trace that the prefix analyses read; the full traces are
+omitted), with no GPU. The official \texttt{train-main-v2} labels must be
+downloaded from the challenge.
+
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Result & Script (in \texttt{analysis/} unless noted) \\
+\midrule
+Sec.~2: cap hits after continuation & \texttt{reviewer\_controls.py} \\
+Sec.~3, Table~\ref{tab:agree}: agreement, $\kappa$, $r$ & \texttt{compare\_official.py} \\
+Sec.~3: base-accuracy AUCs & \texttt{reviewer\_controls.py} \\
+Sec.~4: AUC 0.71, rule accuracies & \texttt{selfcheck\_sim.py --families typos rename} \\
+Sec.~4: unperturbed control, majority failures & \texttt{reviewer\_controls.py} \\
+Table~\ref{tab:local} & \texttt{scripts/run\_per\_problem.py} (GPU; logs included) \\
+Table~\ref{tab:board} & Codabench runs (IDs in Appendix~\ref{app:settings}) \\
+Prefix AUCs and thresholds & \texttt{early\_divergence\_problem.py --k-orig 2} \\
+ & \quad\texttt{--families typos rename --tokens 3072} \\
+ & \quad\texttt{--dump q.json} (thresholds) \\
+White-box & \texttt{repr\_stability.py} (GPU), \texttt{repr\_eval.py} \\
+Leaderboard statistics & \texttt{leaderboard\_noise.py} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Prompt and parser.} Every model receives the official instruction followed by the
+problem as one user message, formatted with the model's chat template (gpt-oss with its
+\texttt{reasoning\_effort}): ``You are a precise math problem solver. Solve the given problem step
+by step, then output your final answer on the last line in the exact format: ANSWER: <your answer>.
+This result should be an integer value or NaN if the given problem does not have a solution.'' The
+answer is the text after the last \texttt{ANSWER:} in the final response (else the last
+\verb|\boxed{}|), normalized to an integer or NaN. For gpt-oss, only the
+\texttt{final} channel is read (\texttt{datagen/answers.py}). A capped sample is wrong. \texttt{tests/test\_answers.py} covers these cases.
+
+\paragraph{Seeds.} Data generation: one vLLM seed per prompt, CRC32 of (configuration, problem,
+variant). Continuations: CRC32 of (configuration, problem, variant, sample index, ``extend'').
+Perturbation generation: seed 1 (generic families) and 2 (unsolvable family). Submission: the typo
+and rename RNGs are seeded with CRC32 of the problem text plus the variant index, and the
+\texttt{torch} seed of each generation chunk is its index. Simulations and controls use NumPy seed 0
+(4,000 draws for the simulated protocol). GPU sampling is not bit-reproducible across hardware, so
+regenerated samples will differ.
+
+\section{Leaderboard statistics}
+\begin{center}
+\small
+\begin{tabular}{llrcc}
+\toprule
+Board & Submissions per team & Teams & Median best & Coin flip, best of $k$ \\
+\midrule
+Main (21) & 2--4 & 53 & 0.52 & 0.56 \\
+ & 5--9 & 21 & 0.57 & 0.63 \\
+ & 10--19 & 14 & 0.71 & 0.67 \\
+ & 20+ & 12 & 0.71 & 0.70 \\
+Small (14) & 2--4 & 51 & 0.57 & 0.57 \\
+ & 5--9 & 27 & 0.57 & 0.65 \\
+ & 10--19 & 28 & 0.64 & 0.70 \\
+ & 20+ & 17 & 0.79 & 0.74 \\
+\bottomrule
+\end{tabular}
+\end{center}
+$k$ is the lower end of each range. Teams with a single submission are omitted. Their median best is 0.00 on Main, mostly failed runs.
+Snapshot of 3 November 2026, after the competition phase closed.
+
+\end{document}
