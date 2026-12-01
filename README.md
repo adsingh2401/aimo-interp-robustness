@@ -87,7 +87,7 @@ analysis script below runs on a CPU, with no model or GPU:
 | `data/samples/extended/`, `data/samples/answers/` | continuations to 64k and the final-channel answers; `load_samples` applies both |
 | `data/labels/` | our hard labels (`labels.csv`) and simulated-protocol probabilities (`soft_labels.csv`) |
 | `data/repr/` | hidden-state distances for the white-box check |
-| `data/leaderboard/` | the public leaderboard snapshot (15 Oct – 3 Nov 2026) |
+| `data/leaderboard/snapshot.json` | the public leaderboard snapshot (15 Oct – 3 Nov 2026), team names replaced by salted hashes |
 | `logs/` | local evaluation logs behind Table 2, the v9 timing test (`test_v9.log`) and the white-box test |
 
 **Not included:** the official `train-main-v2` labels. Download them from the challenge (getting-started
@@ -117,12 +117,13 @@ the latest Hub versions in October 2026.
 | Sec. 2: samples still capped after the 64k continuation | `python analysis/reviewer_controls.py` (part 1) |
 | Sec. 3, Table 1: agreement, majority baseline, κ on all and on 60 common cases; r with CI | `python analysis/compare_official.py` |
 | Sec. 3: base-accuracy and majority-share AUCs | `python analysis/reviewer_controls.py` (part 4) |
+| Sec. 5: answer lengths (medians, share within 3k) | `python analysis/reviewer_controls.py` (part 5) |
 | Sec. 4: AUC 0.71, rule accuracies 0.82 / 0.81 on 67 official cases | `python analysis/selfcheck_sim.py --families typos rename` |
 | Sec. 4: unperturbed control, cap effects, majority-reference failures | `python analysis/reviewer_controls.py` (parts 2–3) |
 | Table 2 (local runs) | `scripts/run_per_problem.py` on a GPU; our runs are in `logs/` |
 | Prefix divergence AUCs (0.63 / 0.62 at 3k, 0.71 / 0.65 at 4k) | `python analysis/early_divergence_problem.py --k-orig 2 --families typos rename --tokens 3072` (or 4096); add `--dump q.json` for the thresholds (25th percentile at 3k: 0.07516 Skywork, 0.05866 DeepSeek) |
 | White-box AUCs | `python analysis/repr_eval.py` (from `data/repr/`; `repr_stability.py` rebuilds it on a GPU) |
-| Leaderboard statistics | `python analysis/leaderboard_noise.py` |
+| Leaderboard statistics | `python analysis/leaderboard_noise.py` (reads the anonymized snapshot) |
 | Probes (negative results) | `analysis/train_difficulty.py`, `analysis/train_probe.py`, `analysis/train_testtime.py` |
 | Throughput | `scripts/bench_generate.py` |
 | Answer parser tests | `python tests/test_answers.py` |

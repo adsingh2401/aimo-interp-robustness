@@ -14,6 +14,8 @@
    majority is a different answer, so variant answers that all differ from A count as no flips.
 4. Section 3's base-accuracy signal: AUC of low base accuracy, and of low majority-answer share among the
    8 full-length original samples (no reference answer), against the validation-style target p_all.
+5. Answer lengths (Section 5): median completion tokens of original samples on consistently solved
+   problems, and the share that finish within 3k tokens.
 Our datagen renames were written by gpt-oss, not by the submission's mechanical renamer, and the
 datagen samples use a 24k first-pass cap with continuation, so this approximates the submitted check.
 """
@@ -144,6 +146,17 @@ def main() -> None:
         if len(g):
             print(f"   {path.stem:46s} n={len(g):4d}  base accuracy AUC {soft_auc(-g.base_acc, g.p_all):.2f}  "
                   f"majority share AUC {soft_auc(-g.pid.map(share), g.p_all):.2f}")
+
+    print("\n5. answer lengths of original samples on consistently solved problems")
+    for path in sorted((ROOT / "data/samples").glob("*.jsonl")):
+        toks = []
+        for r in load_samples(path):
+            if r["family"] == "original" and r["pid"] in refs and (r["pid"], r["vid"]) in active:
+                ok = [a == refs[r["pid"]] and not t for a, t in zip(r["answers"], r["truncated"])]
+                if np.mean(ok) >= MIN_BASE:
+                    toks += list(r["ntoks"])
+        t = np.array(toks)
+        print(f"   {path.stem:46s} median {np.median(t):6.0f} tokens, within 3k {np.mean(t <= 3072):.2f}")
 
 
 if __name__ == "__main__":

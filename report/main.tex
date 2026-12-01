@@ -224,8 +224,8 @@ Main or 14 Small cases, and the final limit scales with the number of cases. Mea
 1.5--1.7k tokens per second with 64 concurrent requests, but a single problem supplies only 10. A
 static KV cache was \emph{slower}. Continuous batching is unavailable for Qwen3.5 (linear attention)
 and for gpt-oss (attention sinks need Hopper flash-attention).
-\item Consistently solved problems need median answers of 7.5k (Skywork), 10k (Olmo), 27k (Qwen,
-DeepSeek) and 9k (gpt-oss high) tokens, but only 1.3k for gpt-oss low.
+\item Consistently solved problems need median answers of 7.5k (Skywork), 10k (Olmo), 25k (Qwen),
+30k (DeepSeek) and 9k (gpt-oss high) tokens, but only 1.3k for gpt-oss low.
 \end{itemize}
 So the full self-check fits only gpt-oss at low effort: 77--150\,s per case on the evaluation GPU,
 including about 7\,s of model loading. Up to v7, calls were capped at 190\,s, just under the average budget per case (4200\,s / 21).
@@ -271,7 +271,7 @@ fell back to the prior: the 3k prefixes did not finish in time, and no gpt-oss v
 finished before the call's deadline. The test therefore shows only that v9 is time-safe. On the
 evaluation GPU, v9 did produce flags (Table~\ref{tab:board}).
 
-\paragraph{Small models: prefix divergence.} Skywork and DeepSeek need median answers of 7.5k and 27k
+\paragraph{Small models: prefix divergence.} Skywork and DeepSeek need median answers of 7.5k and 30k
 tokens, far beyond the time limit. Instead, we sample 3k tokens on each variant and the original and
 measure the word-trigram Jaccard overlap between each variant's reasoning prefix and the original's.
 A case is spurious if the minimum overlap falls below a per-model threshold (0.075 Skywork, 0.059
@@ -385,9 +385,9 @@ analysis scripts and submission code. The authors directed the work, checked the
 Code, the saved per-sample answers, trace prefixes and instructions are public at
 \url{https://github.com/adsingh2401/aimo-interp-robustness} (\texttt{README.md}); Appendix~\ref{app:manifest} maps every table to its script. The submission bundle is
 \texttt{submission/} (rule settings in \texttt{artifacts/sampler.json}). \texttt{datagen/} rebuilds
-the labels (perturb, sample, extend, answers, label, soft\_labels), and \texttt{analysis/} contains
-every number in this report (\texttt{compare\_official.py} for Section~\ref{sec:labels},
-\texttt{leaderboard\_noise.py} for the leaderboard statistics).
+the labels (perturb, sample, extend, answers, label, soft\_labels), and Appendix~\ref{app:manifest}
+names the script behind every number, marking those that need a GPU, the full traces or the
+hidden-state features.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
@@ -436,9 +436,10 @@ v9 1028276; Small v7 1022906, v9 1028525 and white-box 1024088. The nominated fi
 
 \section{Reproduction manifest}
 \label{app:manifest}
-Scripts run on the saved samples (\texttt{data/samples/*.jsonl}, answers, continuations, labels,
-and the first 16k characters of each trace that the prefix analyses read; the full traces are
-omitted), with no GPU. The official \texttt{train-main-v2} labels must be
+Unless marked, scripts run on the repository's saved data (per-sample answers, continuations,
+labels, and the first 16k characters of each trace that the prefix analyses read) with no GPU.
+Marked results need a GPU, the full traces (570\,MB) or the hidden-state features (477\,MB), which the
+repository omits; \texttt{datagen/} regenerates them. The official \texttt{train-main-v2} labels must be
 downloaded from the challenge.
 
 \begin{center}
@@ -449,16 +450,20 @@ Result & Script (in \texttt{analysis/} unless noted) \\
 \midrule
 Sec.~2: cap hits after continuation & \texttt{reviewer\_controls.py} \\
 Sec.~3, Table~\ref{tab:agree}: agreement, $\kappa$, $r$ & \texttt{compare\_official.py} \\
+Sec.~2: 829 re-parsed answers & \texttt{datagen/answers.py} (full traces) \\
 Sec.~3: base-accuracy AUCs & \texttt{reviewer\_controls.py} \\
 Sec.~4: AUC 0.71, rule accuracies & \texttt{selfcheck\_sim.py --families typos rename} \\
 Sec.~4: unperturbed control, majority failures & \texttt{reviewer\_controls.py} \\
+Sec.~5: answer lengths & \texttt{reviewer\_controls.py} \\
+Sec.~5: throughput & \texttt{scripts/bench\_generate.py} (GPU) \\
 Table~\ref{tab:local} & \texttt{scripts/run\_per\_problem.py} (GPU; logs included) \\
 Table~\ref{tab:board} & Codabench runs (IDs in Appendix~\ref{app:settings}) \\
 Prefix AUCs and thresholds & \texttt{early\_divergence\_problem.py --k-orig 2} \\
  & \quad\texttt{--families typos rename --tokens 3072} \\
  & \quad\texttt{--dump q.json} (thresholds) \\
 White-box & \texttt{repr\_stability.py} (GPU), \texttt{repr\_eval.py} \\
-Leaderboard statistics & \texttt{leaderboard\_noise.py} \\
+Probes (Sec.~6) & \texttt{train\_difficulty.py}, \texttt{train\_probe.py} (features) \\
+Leaderboard statistics & \texttt{leaderboard\_noise.py} (anonymized snapshot) \\
 \bottomrule
 \end{tabular}
 \end{center}

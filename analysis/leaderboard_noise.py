@@ -2,6 +2,7 @@
 
     curl -s 'https://www.codabench.org/api/phases/30038/get_leaderboard/?page_size=500&page=N' (N=1..4)
     python analysis/leaderboard_noise.py lb_p1.json lb_p2.json lb_p3.json lb_p4.json
+    python analysis/leaderboard_noise.py      # the anonymized snapshot, data/leaderboard/snapshot.json
 
 For each (team, track): the number of scored submissions and the best accuracy. Compared with the
 expected best-of-k score of a predictor that is right on each case with probability 0.5, on 21 (Main)
@@ -13,6 +14,7 @@ from __future__ import annotations
 import collections
 import json
 import sys
+from pathlib import Path
 
 import numpy as np
 from scipy.stats import binom
@@ -28,7 +30,10 @@ def best_of_k(n: int, k: int) -> float:
 
 
 def main() -> None:
-    subs = [s for path in sys.argv[1:] for s in json.load(open(path))["submissions"]]
+    paths = sys.argv[1:] or [Path(__file__).resolve().parents[1] / "data/leaderboard/snapshot.json"]
+    subs = [s for path in paths for s in json.load(open(path))["submissions"]]
+    for s in subs:
+        s.setdefault("owner", s.get("team"))
     print(f"{len(subs)} submissions, {len({s['owner'] for s in subs})} teams")
     per = collections.defaultdict(list)  # (owner, task) -> best per submission
     spreads = {t: [] for t in TRACKS}
